@@ -1,10 +1,11 @@
 package main
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"math/rand"
 	"os/user"
 	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 func GetEnemies(difficulty GameDifficulty) int {
@@ -26,6 +27,8 @@ func LaunchGame() {
 	rl.SetTargetFPS(60)
 
 	if enableFullScreen {
+		screenWidth = int32(rl.GetScreenWidth())
+		screenHeight = int32(rl.GetScreenHeight())
 		rl.ToggleFullscreen()
 	}
 
@@ -51,7 +54,7 @@ func LaunchGame() {
 	game.playerRec = rl.Rectangle{Width: float32(game.char.Width / 4), Height: float32(game.char.Height / 2)}
 	game.enemyRec = rl.Rectangle{Width: float32(game.enemyTexture.Width / 4), Height: float32(game.enemyTexture.Height)}
 	game.splatterRec = rl.Rectangle{Width: float32(game.splatter.Width / 4), Height: float32(game.splatter.Height)}
-	game.barbedWire = rl.Rectangle{X: 0, Y: 100, Width: screenWidth, Height: 80}
+	game.barbedWire = rl.Rectangle{X: 0, Y: 100, Width: float32(screenWidth), Height: 80}
 	game.explosionRec = rl.Rectangle{Width: float32(game.explosion.Width / 16), Height: float32(game.explosion.Height)}
 
 	game.gun[0] = Gun{"AR-15", false, false, true, 6, 30, 30, game.armalite, 0}
@@ -60,10 +63,10 @@ func LaunchGame() {
 	game.gun[3] = Gun{"Groza", true, true, false, 4, 40, 40, game.groza, 12500}
 	game.gun[4] = Gun{"M60", true, false, false, 8, 100, 100, game.machineGun, 25000}
 
-	game.button[0] = Button{size: rl.Vector2{X: screenWidth / 5, Y: screenHeight / 7}, icon: &game.galil, gun: &game.gun[1]}
-	game.button[1] = Button{size: rl.Vector2{X: screenWidth / 5, Y: screenHeight / 7}, icon: &game.barrett, gun: &game.gun[2]}
-	game.button[2] = Button{size: rl.Vector2{X: screenWidth / 5, Y: screenHeight / 7}, icon: &game.groza, gun: &game.gun[3]}
-	game.button[3] = Button{size: rl.Vector2{X: screenWidth / 5, Y: screenHeight / 7}, icon: &game.machineGun, gun: &game.gun[4]}
+	game.button[0] = Button{size: rl.Vector2{X: float32(screenWidth / 5), Y: float32(screenHeight / 7)}, icon: &game.galil, gun: &game.gun[1]}
+	game.button[1] = Button{size: rl.Vector2{X: float32(screenWidth / 5), Y: float32(screenHeight / 7)}, icon: &game.barrett, gun: &game.gun[2]}
+	game.button[2] = Button{size: rl.Vector2{X: float32(screenWidth / 5), Y: float32(screenHeight / 7)}, icon: &game.groza, gun: &game.gun[3]}
+	game.button[3] = Button{size: rl.Vector2{X: float32(screenWidth / 5), Y: float32(screenHeight / 7)}, icon: &game.machineGun, gun: &game.gun[4]}
 
 	for i := 0; i < Guns; i++ {
 		game.gun[i].ammo = game.gun[i].maxAmmo
@@ -77,6 +80,10 @@ func LaunchGame() {
 	sfxGroza = rl.LoadSound("res/sounds/groza.wav")
 	sfxSniper = rl.LoadSound("res/sounds/sniper.wav")
 	sfxReload = rl.LoadSound("res/sounds/reload.mp3")
+	poolRifle = newSoundPool(sfxRifle, 1.0)
+	poolSniper = newSoundPool(sfxSniper, 1.0)
+	poolGroza = newSoundPool(sfxGroza, 0.5)
+	poolDeath = newSoundPool(sfxDeath, 1.0)
 
 	if enableGore {
 		game.splatter = game.blood
@@ -173,6 +180,10 @@ func (g *Game) deInit() {
 	rl.UnloadTexture(g.machineGun)
 	rl.UnloadTexture(g.menuScreen)
 	rl.UnloadTexture(g.blood)
+	poolRifle.unload()
+	poolSniper.unload()
+	poolGroza.unload()
+	poolDeath.unload()
 	rl.UnloadSound(sfxDeath)
 	rl.UnloadSound(sfxGroza)
 	rl.UnloadSound(sfxRifle)

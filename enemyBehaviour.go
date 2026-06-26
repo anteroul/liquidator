@@ -47,7 +47,7 @@ func updateEnemy(g *Game) {
 }
 
 func tangoDown(g *Game) {
-	rl.PlaySoundMulti(sfxDeath)
+	poolDeath.play()
 	score += 100 * ((int)(g.difficulty) + 1)
 	if score >= 0 {
 		money += ((int)(g.difficulty) + 1) * 50

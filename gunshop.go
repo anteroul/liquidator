@@ -5,7 +5,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 func enterShopScreen(g *Game) {
 	for i := 0; i < Guns; i++ {
 		if !g.gun[i+1].inInventory {
-			if onClickEvent(&rl.Rectangle{X: float32(int32(screenWidth/4*i + 40)), Y: screenHeight / 3 * 2, Width: float32(int32(g.button[i].size.X)), Height: float32(int32(g.button[i].size.Y + 15))}) {
+			if onClickEvent(&rl.Rectangle{X: float32(int(screenWidth)/4*i + 40), Y: float32(int(screenHeight) / 3 * 2), Width: float32(int32(g.button[i].size.X)), Height: float32(int32(g.button[i].size.Y + 15))}) {
 				if money >= g.gun[i+1].price && !g.gun[i+1].inInventory {
 					money -= g.gun[i+1].price
 					g.gun[i+1].inInventory = true

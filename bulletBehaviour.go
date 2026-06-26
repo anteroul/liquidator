@@ -38,7 +38,7 @@ func updateBullets(g *Game) {
 					}
 				}
 			}
-			if g.bullet[i].rec.Y+g.bullet[i].rec.Height >= screenHeight {
+			if g.bullet[i].rec.Y+g.bullet[i].rec.Height >= float32(screenHeight) {
 				g.bullet[i].active = false
 			}
 		}

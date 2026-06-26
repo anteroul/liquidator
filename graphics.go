@@ -1,8 +1,9 @@
 package main
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"strconv"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 func draw(g *Game) {
@@ -57,7 +58,7 @@ func draw(g *Game) {
 
 			// Draw hearts
 			for i := 0; i <= g.player.lives; i++ {
-				rl.DrawTexture(g.heart, int32(screenWidth-50*i), 0, rl.RayWhite)
+				rl.DrawTexture(g.heart, int32(int(screenWidth)-50*i), 0, rl.RayWhite)
 			}
 
 			// Draw score
@@ -75,12 +76,12 @@ func draw(g *Game) {
 
 			for i := 0; i < Guns; i++ {
 				if !g.gun[i+1].inInventory {
-					rl.DrawRectangle(int32(screenWidth/4*i+40), screenHeight/3*2, int32(g.button[i].size.X), int32(g.button[i].size.Y+15), rl.DarkGray)
-					rl.DrawTexture(*g.button[i].icon, int32(screenWidth/4*i+45), screenHeight/3*2, rl.Black)
-					rl.DrawText(g.gun[i+1].name+" $"+strconv.Itoa(g.gun[i+1].price), int32(screenWidth/4*i+60), screenHeight*0.8, 25, rl.Green)
+					rl.DrawRectangle(int32(int(screenWidth)/4*i+40), screenHeight/3*2, int32(g.button[i].size.X), int32(g.button[i].size.Y+15), rl.DarkGray)
+					rl.DrawTexture(*g.button[i].icon, int32(int(screenWidth)/4*i+45), screenHeight/3*2, rl.Black)
+					rl.DrawText(g.gun[i+1].name+" $"+strconv.Itoa(g.gun[i+1].price), int32(int(screenWidth)/4*i+60), int32(float32(screenHeight)*0.8), 25, rl.Green)
 				}
 			}
-			rl.DrawText("Press enter to exit shop", screenWidth/3, screenHeight*0.9, 40, rl.SkyBlue)
+			rl.DrawText("Press enter to exit shop", screenWidth/3, int32(float32(screenHeight)*0.9), 40, rl.SkyBlue)
 		}
 		rl.DrawText(strconv.Itoa(money)+"$", 20, screenHeight-60, 40, rl.Green)
 	} else {
@@ -88,11 +89,11 @@ func draw(g *Game) {
 
 		for i := 0; i < len(leaderboards); i++ {
 			if leaderboards[i].Name != username {
-				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(screenHeight/10*i), 30, rl.White)
-				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(screenHeight/10*i), 30, rl.White)
+				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.White)
+				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.White)
 			} else {
-				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(screenHeight/10*i), 30, rl.Magenta)
-				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(screenHeight/10*i), 30, rl.Magenta)
+				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.Magenta)
+				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.Magenta)
 			}
 			if i > 9 {
 				break

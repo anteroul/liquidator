@@ -5,6 +5,17 @@ IMPORTANT! Leaderboards are currently running only on local host.
 
 #
 ### Version Notes:
+##### v1.04 beta
+- Better shop screen visuals
+- Edit .gitignore
+- Better audio processing
+##### v1.03 beta
+- Better shop screen visuals.
+- Edit .gitignore
+##### v1.02 beta
+- Added shell.nix file
+- Updated dependencies.
+- Replaced deprecated functions.
 ##### v1.01 beta
 - Minor tweaks.
 - WASD and Mouse controls enabled by pressing F2.

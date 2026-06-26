@@ -4,8 +4,9 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const screenWidth = 1280
-const screenHeight = 720
+var screenWidth int32 = 1280
+var screenHeight int32 = 720
+
 const PlayerMaxLife = 5
 const MaxBullets = 30
 const MaxEnemies = 8
@@ -33,6 +34,42 @@ var sfxSniper rl.Sound
 var sfxReload rl.Sound
 var username string
 var enableSuicide bool
+
+const soundPoolSize = 8
+
+type soundPool struct {
+	aliases [soundPoolSize]rl.Sound
+}
+
+func newSoundPool(source rl.Sound, volume float32) soundPool {
+	var p soundPool
+	for i := range p.aliases {
+		p.aliases[i] = rl.LoadSoundAlias(source)
+		rl.SetSoundVolume(p.aliases[i], volume)
+	}
+	return p
+}
+
+func (p *soundPool) play() {
+	for i := range p.aliases {
+		if !rl.IsSoundPlaying(p.aliases[i]) {
+			rl.PlaySound(p.aliases[i])
+			return
+		}
+	}
+	rl.PlaySound(p.aliases[0])
+}
+
+func (p *soundPool) unload() {
+	for i := range p.aliases {
+		rl.UnloadSoundAlias(p.aliases[i])
+	}
+}
+
+var poolRifle soundPool
+var poolSniper soundPool
+var poolGroza soundPool
+var poolDeath soundPool
 
 type GameDifficulty byte
 

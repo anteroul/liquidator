@@ -29,7 +29,7 @@ func keyCallback(g *Game) {
 	// Movement:
 	if rl.IsKeyDown(rl.KeyRight) || rl.IsKeyDown(rl.KeyD) {
 		playerIsMoving = true
-		if g.player.position.X+80 < screenWidth {
+		if int32(g.player.position.X+80) < screenWidth {
 			g.player.position.X += g.player.speed
 		}
 	}
@@ -52,9 +52,9 @@ func keyCallback(g *Game) {
 			if g.gun[cWeapon].ammo > 0 && !g.player.reloading && !g.gun[cWeapon].automatic {
 				initNewBullet(g)
 				if !g.gun[cWeapon].armourPiercing {
-					rl.PlaySoundMulti(sfxRifle)
+					poolRifle.play()
 				} else {
-					rl.PlaySoundMulti(sfxSniper)
+					poolSniper.play()
 				}
 			}
 		}
@@ -66,10 +66,9 @@ func keyCallback(g *Game) {
 				if firingRateCounter%g.gun[cWeapon].firingRate == 0 {
 					initNewBullet(g)
 					if !g.gun[cWeapon].armourPiercing {
-						rl.PlaySoundMulti(sfxRifle)
+						poolRifle.play()
 					} else {
-						rl.SetSoundVolume(sfxGroza, 0.5)
-						rl.PlaySoundMulti(sfxGroza)
+						poolGroza.play()
 					}
 				}
 			}
