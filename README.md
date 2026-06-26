@@ -8,7 +8,7 @@ IMPORTANT! Leaderboards are currently running only on local host.
 ##### v1.04 beta
 - Better shop screen visuals
 - Edit .gitignore
-- Better audio processing
+- Changes to sound pool handling
 ##### v1.03 beta
 - Better shop screen visuals.
 - Edit .gitignore

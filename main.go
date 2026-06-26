@@ -1,11 +1,13 @@
 package main
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"os"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 func main() {
+	// TODO: fix game resolutions
 	Setup() // Game Settings
 	LaunchGame()
 }

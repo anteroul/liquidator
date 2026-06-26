@@ -27,8 +27,6 @@ func LaunchGame() {
 	rl.SetTargetFPS(60)
 
 	if enableFullScreen {
-		screenWidth = int32(rl.GetScreenWidth())
-		screenHeight = int32(rl.GetScreenHeight())
 		rl.ToggleFullscreen()
 	}
 
