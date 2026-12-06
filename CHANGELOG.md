@@ -8,10 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- UI sound effects for menus, the shop (a cash register on purchases and a
+  buzz when you can't afford something), the game over screens and typing a
+  name.
 - Frag grenades: press G to throw one. It explodes where it lands and kills
   every enemy nearby. You start with 3 and can buy more in the shop (up to 9).
-- Main menu with Resume, New game, Hiscores, Options and Quit. Esc opens it
-  during a game.
+- Main menu with Resume, New game, Hiscores, Options, Credits, Support me!
+  (opens the developer's Buy Me a Coffee page) and Quit. Esc opens it during
+  a game.
 - Options for fullscreen, window resolution, monitor and blood (turning blood
   off uses the plain splatter animation). Settings are saved between runs.
 - Typing your name for a new hiscore after the game ends.

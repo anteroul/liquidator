@@ -154,11 +154,14 @@ func grenadeShopButton() rl.Rectangle {
 	return rl.Rectangle{X: float32(screenWidth) - 280, Y: 120, Width: 240, Height: 120}
 }
 
-func buyGrenade() {
-	if money >= GrenadePrice && grenades < MaxGrenades {
-		money -= GrenadePrice
-		grenades++
+// buyGrenade reports whether the player could afford and carry another one.
+func buyGrenade() bool {
+	if money < GrenadePrice || grenades >= MaxGrenades {
+		return false
 	}
+	money -= GrenadePrice
+	grenades++
+	return true
 }
 
 func drawGrenadeShopButton(g *Game) {

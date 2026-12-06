@@ -13,6 +13,7 @@ const (
 	ScreenMainMenu Screen = iota
 	ScreenOptions
 	ScreenHiscores
+	ScreenCredits
 	ScreenPlaying
 )
 
@@ -22,8 +23,19 @@ var quitRequested = false
 var menuSelection = 0
 
 const menuFontSize = 40
-const menuItemSpacing = 60
-const menuTop = 260
+const menuItemSpacing = 55
+const menuTop = 230
+
+const supportURL = "https://buymeacoffee.com/anteroul"
+
+type credit struct{ name, role string }
+
+var credits = []credit{
+	{"Valiant", "Programming, Art & Game Design"},
+	{"xXAshuraXx", "Art"},
+	{"Jarpdzonson", "Art"},
+	{"SuperPhat", "Sound FX"},
+}
 
 type menuItem struct {
 	label    string
@@ -48,6 +60,8 @@ func mainMenuItems() []menuItem {
 			openScreen(ScreenHiscores)
 		}},
 		menuItem{label: "Options", activate: func(*Game, int) { openScreen(ScreenOptions) }},
+		menuItem{label: "Credits", activate: func(*Game, int) { openScreen(ScreenCredits) }},
+		menuItem{label: "Support me!", activate: func(*Game, int) { rl.OpenURL(supportURL) }},
 		menuItem{label: "Quit", activate: func(*Game, int) { quitRequested = true }},
 	)
 }
@@ -138,8 +152,9 @@ func menuItemRect(i int) rl.Rectangle {
 
 // updateMenu handles keyboard and mouse input on the menu screens.
 func updateMenu(g *Game) {
-	if screen == ScreenHiscores {
+	if screen == ScreenHiscores || screen == ScreenCredits {
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyEscape) || rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+			rl.PlaySound(sfxUIBack)
 			openScreen(ScreenMainMenu)
 		}
 		return
@@ -147,6 +162,7 @@ func updateMenu(g *Game) {
 
 	items := currentMenuItems()
 	menuSelection = min(menuSelection, len(items)-1)
+	previousSelection := menuSelection
 	if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressed(rl.KeyS) {
 		menuSelection = (menuSelection + 1) % len(items)
 	}
@@ -165,22 +181,40 @@ func updateMenu(g *Game) {
 		}
 	}
 
+	if menuSelection != previousSelection {
+		rl.PlaySound(sfxUIMove)
+	}
+
 	item := items[menuSelection]
-	if !item.disabled {
+	direction := 0
+	switch {
+	case rl.IsKeyPressed(rl.KeyEnter) || clicked:
+		direction = 1
+	case screen == ScreenOptions && (rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressed(rl.KeyD)):
+		direction = 1
+	case screen == ScreenOptions && (rl.IsKeyPressed(rl.KeyLeft) || rl.IsKeyPressed(rl.KeyA)):
+		direction = -1
+	}
+	if direction != 0 {
 		switch {
-		case rl.IsKeyPressed(rl.KeyEnter) || clicked:
-			item.activate(g, 1)
-		case screen == ScreenOptions && (rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressed(rl.KeyD)):
-			item.activate(g, 1)
-		case screen == ScreenOptions && (rl.IsKeyPressed(rl.KeyLeft) || rl.IsKeyPressed(rl.KeyA)):
-			item.activate(g, -1)
+		case item.disabled:
+			rl.PlaySound(sfxUIDeny)
+		case item.label == "Back":
+			rl.PlaySound(sfxUIBack)
+		default:
+			rl.PlaySound(sfxUISelect)
+		}
+		if !item.disabled {
+			item.activate(g, direction)
 		}
 	}
 
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		if screen == ScreenOptions {
+			rl.PlaySound(sfxUIBack)
 			openScreen(ScreenMainMenu)
 		} else if gameInProgress {
+			rl.PlaySound(sfxUIBack)
 			screen = ScreenPlaying
 		}
 	}
@@ -188,8 +222,12 @@ func updateMenu(g *Game) {
 
 // drawMenu draws the menu screens over the menu background.
 func drawMenu() {
-	if screen == ScreenHiscores {
+	switch screen {
+	case ScreenHiscores:
 		drawLeaderboard("Press Enter to go back")
+		return
+	case ScreenCredits:
+		drawCredits()
 		return
 	}
 
@@ -219,4 +257,16 @@ func drawMenu() {
 		hint = "Left/Right or Enter to change, Esc to go back"
 	}
 	drawCentered(hint, screenHeight-60, 24, rl.LightGray)
+}
+
+func drawCredits() {
+	panel := rl.Rectangle{X: float32(screenWidth)/2 - 320, Y: menuTop - 40, Width: 640, Height: float32(len(credits)*80 + 140)}
+	rl.DrawRectangleRec(panel, rl.Fade(rl.Black, 0.55))
+	drawCentered("Credits", menuTop, 50, rl.Gold)
+	for i, c := range credits {
+		y := int32(menuTop + 90 + i*80)
+		drawCentered(c.name, y, 36, rl.White)
+		drawCentered(c.role, y+38, 24, rl.LightGray)
+	}
+	drawCentered("Press Enter to go back", screenHeight-60, 24, rl.LightGray)
 }

@@ -5,17 +5,27 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 func enterShopScreen(g *Game) {
 	grenadeButton := grenadeShopButton()
 	if onClickEvent(&grenadeButton) || rl.IsKeyPressed(rl.KeyG) {
-		buyGrenade()
+		purchaseSound(buyGrenade())
 	}
 	for i := 0; i < ShopItems; i++ {
 		if !g.gun[i+1].inInventory {
 			if onClickEvent(&rl.Rectangle{X: float32(int(screenWidth)/4*i + 40), Y: float32(int(screenHeight) / 3 * 2), Width: float32(int32(g.button[i].size.X)), Height: float32(int32(g.button[i].size.Y + 15))}) {
-				if money >= g.gun[i+1].price && !g.gun[i+1].inInventory {
+				bought := money >= g.gun[i+1].price
+				if bought {
 					money -= g.gun[i+1].price
 					g.gun[i+1].inInventory = true
 				}
+				purchaseSound(bought)
 			}
 		}
+	}
+}
+
+func purchaseSound(bought bool) {
+	if bought {
+		rl.PlaySound(sfxUIBuy)
+	} else {
+		rl.PlaySound(sfxUIDeny)
 	}
 }
 

@@ -38,6 +38,7 @@ func (g *Game) update() {
 		kills = 0
 		enterShopScreen(g)
 		if rl.IsKeyPressed(rl.KeyEnter) {
+			rl.PlaySound(sfxUISelect)
 			exitShopScreen(g)
 			inShop = false
 		}

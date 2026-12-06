@@ -97,6 +97,7 @@ func setupGame() Game {
 	poolDeath = newSoundPool(sfxDeath, 1.0)
 	sfxExplosion = rl.LoadSound("res/sounds/explosion.wav")
 	poolExplosion = newSoundPool(sfxExplosion, 0.8)
+	loadUISounds()
 
 	killsRequired = GetEnemies()
 	playerName = currentUsername()
@@ -149,6 +150,7 @@ func updateGameOver(game *Game) {
 	switch gameOverPhase {
 	case GameOverNone:
 		if rl.IsKeyPressed(rl.KeyEnter) {
+			rl.PlaySound(sfxUISelect)
 			if qualifiesForHiScores(score) {
 				gameOverPhase = GameOverEnterName
 			} else {
@@ -160,18 +162,22 @@ func updateGameOver(game *Game) {
 			// The default font only has printable ASCII
 			if c >= 32 && c <= 126 && len(playerName) < maxNameLength {
 				playerName += string(rune(c))
+				rl.PlaySound(sfxUIMove)
 			}
 		}
 		if (rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace)) && len(playerName) > 0 {
 			playerName = playerName[:len(playerName)-1]
+			rl.PlaySound(sfxUIMove)
 		}
 		name := strings.TrimSpace(playerName)
 		if rl.IsKeyPressed(rl.KeyEnter) && name != "" {
+			rl.PlaySound(sfxUISelect)
 			submitHiScore(HiScore{Name: name, Score: score})
 			gameOverPhase = GameOverLeaderboard
 		}
 	case GameOverLeaderboard:
 		if rl.IsKeyPressed(rl.KeyEnter) {
+			rl.PlaySound(sfxUISelect)
 			Reset(game)
 			gameOverPhase = GameOverNone
 			lastSubmitted = nil
@@ -275,6 +281,7 @@ func (g *Game) deInit() {
 	rl.UnloadSound(sfxSniper)
 	rl.UnloadSound(sfxReload)
 	rl.UnloadSound(sfxExplosion)
+	unloadUISounds()
 	rl.CloseAudioDevice()
 	rl.CloseWindow()
 }
