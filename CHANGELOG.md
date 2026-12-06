@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### Added
 - UI sound effects for menus, the shop (a cash register on purchases and a
   buzz when you can't afford something), the game over screens and typing a
@@ -117,3 +119,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - A game-breaking bug.
+
+[Unreleased]: https://github.com/anteroul/liquidator/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/anteroul/liquidator/releases/tag/v1.1.0
