@@ -34,6 +34,7 @@ var sfxGroza rl.Sound
 var sfxRifle rl.Sound
 var sfxSniper rl.Sound
 var sfxReload rl.Sound
+var sfxExplosion rl.Sound
 var playerName string // Pre-filled in the hiscore name prompt
 
 type GameOverPhase byte
@@ -155,6 +156,9 @@ type Game struct {
 	splatter     rl.Texture2D
 	blood        rl.Texture2D
 	explosion    rl.Texture2D
+	frag         rl.Texture2D // Thrown grenade
+	grenadeIcon  rl.Texture2D // Grenade count in the HUD
+	grenade      [maxGrenadesInFlight]Grenade
 	bulletTex    rl.Texture2D
 	armalite     rl.Texture2D
 	barrett      rl.Texture2D
@@ -165,5 +169,4 @@ type Game struct {
 	enemyRec     rl.Rectangle
 	splatterRec  rl.Rectangle
 	barbedWire   rl.Rectangle
-	explosionRec rl.Rectangle
 }

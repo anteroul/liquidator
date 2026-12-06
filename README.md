@@ -22,6 +22,7 @@ go build
 ### Controls:
 - Arrow keys = movement
 - Spacebar = fire weapon
+- G = throw a grenade (buy more in the shop, or press G there)
 - Numeric keys 1-5 = select weapon
 - R = reload weapon
 - P = pause game

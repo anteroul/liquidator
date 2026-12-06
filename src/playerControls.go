@@ -51,6 +51,11 @@ func keyCallback(g *Game) {
 	}
 	updateMelee(g)
 
+	// Grenade:
+	if rl.IsKeyPressed(rl.KeyG) && kills < killsRequired {
+		throwGrenade(g)
+	}
+
 	// Semi-auto (no shooting while using the knife):
 	if kills < killsRequired && !meleeActive() {
 

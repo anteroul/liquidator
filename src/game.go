@@ -20,6 +20,13 @@ func RandBool() bool {
 }
 
 func LaunchGame() {
+	game := setupGame()
+	gameLoop(&game)
+	game.deInit() // De-initialize everything and close window
+}
+
+// setupGame opens the window and loads all assets.
+func setupGame() Game {
 	var cDifficulty = Normal
 	enableSuicide = false
 
@@ -44,6 +51,9 @@ func LaunchGame() {
 	game.shopScreen = rl.LoadTexture("res/shop_screen.png")
 	game.enemyTexture = rl.LoadTexture("res/enemy.png")
 	game.explosion = rl.LoadTexture("res/explosion.png")
+	game.frag = rl.LoadTexture("res/frag.png")
+	game.grenadeIcon = rl.LoadTexture("res/grenade.png")
+	rl.SetTextureFilter(game.frag, rl.FilterBilinear) // It is drawn scaled and rotated
 	game.bulletTex = rl.LoadTexture("res/bullet.png")
 	game.armalite = rl.LoadTexture("res/armalite.png")
 	game.barrett = rl.LoadTexture("res/barrett.png")
@@ -57,7 +67,6 @@ func LaunchGame() {
 	game.enemyRec = rl.Rectangle{Width: float32(game.enemyTexture.Width / 4), Height: float32(game.enemyTexture.Height)}
 	game.splatterRec = rl.Rectangle{Width: float32(game.splatter.Width / 4), Height: float32(game.splatter.Height)}
 	game.barbedWire = rl.Rectangle{X: 0, Y: 100, Width: float32(screenWidth), Height: 80}
-	game.explosionRec = rl.Rectangle{Width: float32(game.explosion.Width / 16), Height: float32(game.explosion.Height)}
 
 	game.gun[0] = Gun{"AR-15", false, false, true, 6, 30, 30, game.armalite, 0}
 	game.gun[1] = Gun{"Galil", true, false, false, 6, 30, 30, game.galil, 2000}
@@ -86,6 +95,8 @@ func LaunchGame() {
 	poolSniper = newSoundPool(sfxSniper, 1.0)
 	poolGroza = newSoundPool(sfxGroza, 0.5)
 	poolDeath = newSoundPool(sfxDeath, 1.0)
+	sfxExplosion = rl.LoadSound("res/sounds/explosion.wav")
+	poolExplosion = newSoundPool(sfxExplosion, 0.8)
 
 	killsRequired = GetEnemies()
 	playerName = currentUsername()
@@ -94,28 +105,30 @@ func LaunchGame() {
 	}
 	loadLocalHiScores()
 	fetchRemoteHiScores()
+	return game
+}
 
-	for !rl.WindowShouldClose() && !quitRequested { // Game loop
+func gameLoop(game *Game) {
+	for !rl.WindowShouldClose() && !quitRequested {
 		if screen != ScreenPlaying {
-			updateMenu(&game)
-			draw(&game)
+			updateMenu(game)
+			draw(game)
 			continue
 		}
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			openScreen(ScreenMainMenu)
-			draw(&game) // Drawing also polls input, so Esc isn't seen again by the menu
+			draw(game) // Drawing also polls input, so Esc isn't seen again by the menu
 			continue
 		}
 		if game.gameOver {
-			updateGameOver(&game)
+			updateGameOver(game)
 		}
 		// Hotkeys would fire while typing a name
 		if gameOverPhase != GameOverEnterName {
-			specialKeyCallback(&game)
+			specialKeyCallback(game)
 		}
 		game.update() // Keep the game running
 	}
-	game.deInit() // De-initialize everything and close window
 }
 
 // currentUsername returns the OS user name for the leaderboard, with fallbacks
@@ -211,6 +224,8 @@ func Reset(game *Game) {
 	inShop = false
 	game.pause = false
 	cancelMelee()
+	grenades = StartingGrenades
+	clearGrenades(game)
 }
 
 func (g *Game) Init() {
@@ -240,6 +255,8 @@ func (g *Game) deInit() {
 	rl.UnloadTexture(g.splatter)
 	rl.UnloadTexture(g.blood)
 	rl.UnloadTexture(g.explosion)
+	rl.UnloadTexture(g.frag)
+	rl.UnloadTexture(g.grenadeIcon)
 	rl.UnloadTexture(g.bulletTex)
 	rl.UnloadTexture(g.armalite)
 	rl.UnloadTexture(g.barrett)
@@ -251,11 +268,13 @@ func (g *Game) deInit() {
 	poolSniper.unload()
 	poolGroza.unload()
 	poolDeath.unload()
+	poolExplosion.unload()
 	rl.UnloadSound(sfxDeath)
 	rl.UnloadSound(sfxGroza)
 	rl.UnloadSound(sfxRifle)
 	rl.UnloadSound(sfxSniper)
 	rl.UnloadSound(sfxReload)
+	rl.UnloadSound(sfxExplosion)
 	rl.CloseAudioDevice()
 	rl.CloseWindow()
 }

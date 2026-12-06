@@ -3,6 +3,10 @@ package main
 import rl "github.com/gen2brain/raylib-go/raylib"
 
 func enterShopScreen(g *Game) {
+	grenadeButton := grenadeShopButton()
+	if onClickEvent(&grenadeButton) || rl.IsKeyPressed(rl.KeyG) {
+		buyGrenade()
+	}
 	for i := 0; i < ShopItems; i++ {
 		if !g.gun[i+1].inInventory {
 			if onClickEvent(&rl.Rectangle{X: float32(int(screenWidth)/4*i + 40), Y: float32(int(screenHeight) / 3 * 2), Width: float32(int32(g.button[i].size.X)), Height: float32(int32(g.button[i].size.Y + 15))}) {
@@ -35,4 +39,5 @@ func exitShopScreen(g *Game) {
 	g.player.reloading = false
 	g.pause = false
 	cancelMelee()
+	clearGrenades(g)
 }

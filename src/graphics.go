@@ -38,6 +38,7 @@ func draw(g *Game) {
 					rl.DrawTextureRec(death, g.splatterRec, g.enemy[i].position, rl.White)
 				}
 			}
+			drawGrenades(g)
 			// Draw bullets
 			for i := 0; i < MaxBullets; i++ {
 				if g.bullet[i].active {
@@ -60,6 +61,7 @@ func draw(g *Game) {
 			}
 
 			rl.DrawTexture(g.gun[cWeapon].gunIcon, screenWidth-325, screenHeight-100, rl.White)
+			drawGrenadeCount(g)
 
 			// Game Over screen
 			if g.gameOver {
@@ -92,6 +94,7 @@ func draw(g *Game) {
 					rl.DrawText(g.gun[i+1].name+" $"+strconv.Itoa(g.gun[i+1].price), int32(int(screenWidth)/4*i+60), int32(float32(screenHeight)*0.8), 25, rl.Green)
 				}
 			}
+			drawGrenadeShopButton(g)
 			rl.DrawText("Press enter to exit shop", screenWidth/3, int32(float32(screenHeight)*0.9), 40, rl.SkyBlue)
 		}
 		rl.DrawText(strconv.Itoa(money)+"$", 20, screenHeight-60, 40, rl.Green)

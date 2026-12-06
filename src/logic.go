@@ -27,7 +27,8 @@ func (g *Game) update() {
 
 			updatePlayerLogic(g)
 			updateBullets(g) // Update shooting logic
-			updateEnemy(g)   // Update enemy logic
+			updateGrenades(g)
+			updateEnemy(g) // Update enemy logic
 			// Update controls if player is alive
 			if !g.gameOver {
 				keyCallback(g) // Game controls

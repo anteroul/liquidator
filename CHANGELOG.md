@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Frag grenades: press G to throw one. It explodes where it lands and kills
+  every enemy nearby. You start with 3 and can buy more in the shop (up to 9).
 - Main menu with Resume, New game, Hiscores, Options and Quit. Esc opens it
   during a game.
 - Options for fullscreen, window resolution, monitor and blood (turning blood
