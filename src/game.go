@@ -2,6 +2,7 @@ package main
 
 import (
 	"math/rand"
+	"os"
 	"os/user"
 	"time"
 
@@ -23,15 +24,19 @@ func LaunchGame() {
 	enableSuicide = false
 
 	// Create window and set target FPS
+	rl.SetConfigFlags(rl.FlagWindowResizable)
 	rl.InitWindow(screenWidth, screenHeight, "The Liquidator")
 	rl.SetTargetFPS(60)
 
+	// Borderless window at the monitor's native resolution; the game is scaled to fit
 	if enableFullScreen {
-		rl.ToggleFullscreen()
+		rl.ToggleBorderlessWindowed()
 	}
 
 	// Init game
 	game := NewGame()
+	game.target = rl.LoadRenderTexture(screenWidth, screenHeight)
+	rl.SetTextureFilter(game.target.Texture, rl.FilterBilinear)
 	game.heart = rl.LoadTexture("res/heart.png")
 	game.char = rl.LoadTexture("res/soldier.png")
 	game.dead = rl.LoadTexture("res/dead_soldier.png")
@@ -46,8 +51,12 @@ func LaunchGame() {
 	game.galil = rl.LoadTexture("res/galil.png")
 	game.groza = rl.LoadTexture("res/groza.png")
 	game.machineGun = rl.LoadTexture("res/m60.png")
-	game.splatter = rl.LoadTexture("res/splatter.png")
-	game.blood = rl.LoadTexture("res/blood.png")
+	// Only load the splatter texture that is actually used
+	if enableGore {
+		game.splatter = rl.LoadTexture("res/blood.png")
+	} else {
+		game.splatter = rl.LoadTexture("res/splatter.png")
+	}
 
 	game.playerRec = rl.Rectangle{Width: float32(game.char.Width / 4), Height: float32(game.char.Height / 2)}
 	game.enemyRec = rl.Rectangle{Width: float32(game.enemyTexture.Width / 4), Height: float32(game.enemyTexture.Height)}
@@ -83,13 +92,8 @@ func LaunchGame() {
 	poolGroza = newSoundPool(sfxGroza, 0.5)
 	poolDeath = newSoundPool(sfxDeath, 1.0)
 
-	if enableGore {
-		game.splatter = game.blood
-	}
-
 	killsRequired = GetEnemies(game.difficulty)
-	current, _ := user.Current()
-	username = current.Username
+	username = currentUsername()
 
 	for !rl.WindowShouldClose() { // Game loop
 		// Reset game when the game is over
@@ -97,6 +101,7 @@ func LaunchGame() {
 			if rl.IsKeyPressed(rl.KeyEnter) {
 				if !displayLeaderboards {
 					SubmitNewHiScore(username, score)
+					leaderboards = ReadHiScores() // Fetch once instead of every frame
 					displayLeaderboards = true
 				} else {
 					Reset(&game)
@@ -108,6 +113,18 @@ func LaunchGame() {
 		game.update() // Keep the game running
 	}
 	game.deInit() // De-initialize everything and close window
+}
+
+// currentUsername returns the OS user name for the leaderboard, with fallbacks
+// for environments where the user can't be looked up.
+func currentUsername() string {
+	if current, err := user.Current(); err == nil && current.Username != "" {
+		return current.Username
+	}
+	if name := os.Getenv("USER"); name != "" {
+		return name
+	}
+	return "player"
 }
 
 func NewGame() (g Game) {
@@ -135,7 +152,7 @@ func Reset(game *Game) {
 	}
 	// Initialize enemies
 	for i := 0; i < MaxEnemies; i++ {
-		game.enemy[i] = Enemy{rl.Vector2{X: float32(rl.GetRandomValue(0, screenWidth-100)), Y: float32(rl.GetRandomValue(screenHeight, screenHeight+1000))}, true, float32(game.difficulty + 1)}
+		game.enemy[i] = Enemy{position: rl.Vector2{X: float32(rl.GetRandomValue(0, screenWidth-100)), Y: float32(rl.GetRandomValue(screenHeight, screenHeight+1000))}, state: EnemyAlive, speed: float32(game.difficulty + 1)}
 	}
 	for i := 0; i < Guns; i++ {
 		game.gun[i].ammo = game.gun[i].maxAmmo
@@ -156,12 +173,13 @@ func (g *Game) Init() {
 	}
 	// Initialize enemies
 	for i := 0; i < MaxEnemies; i++ {
-		g.enemy[i] = Enemy{rl.Vector2{X: float32(rl.GetRandomValue(0, screenWidth-100)), Y: float32(rl.GetRandomValue(screenHeight, screenHeight+1000))}, true, 3}
+		g.enemy[i] = Enemy{position: rl.Vector2{X: float32(rl.GetRandomValue(0, screenWidth-100)), Y: float32(rl.GetRandomValue(screenHeight, screenHeight+1000))}, state: EnemyAlive, speed: 3}
 	}
 }
 
 func (g *Game) deInit() {
 	// De-initialize everything and close window
+	rl.UnloadRenderTexture(g.target)
 	rl.UnloadTexture(g.bg)
 	rl.UnloadTexture(g.shopScreen)
 	rl.UnloadTexture(g.heart)
@@ -177,7 +195,6 @@ func (g *Game) deInit() {
 	rl.UnloadTexture(g.groza)
 	rl.UnloadTexture(g.machineGun)
 	rl.UnloadTexture(g.menuScreen)
-	rl.UnloadTexture(g.blood)
 	poolRifle.unload()
 	poolSniper.unload()
 	poolGroza.unload()

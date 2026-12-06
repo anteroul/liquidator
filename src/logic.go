@@ -13,12 +13,14 @@ func (g *Game) update() {
 				inShop = true
 			}
 
-			if framesCounter%4 == 0 || framesCounter == 0 {
+			animTick = framesCounter%4 == 0
+			if animTick {
 				enemyFrame++
 				if g.player.reloading {
 					reloadCounter++
 				}
-				if enemyFrame > 4 {
+				// The sprite sheets have 4 frames (0-3)
+				if enemyFrame > 3 {
 					enemyFrame = 0
 				}
 			}

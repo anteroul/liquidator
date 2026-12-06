@@ -7,7 +7,6 @@ import (
 )
 
 func main() {
-	// TODO: fix game resolutions
 	Setup() // Game Settings
 	LaunchGame()
 }

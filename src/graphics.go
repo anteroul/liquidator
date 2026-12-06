@@ -7,9 +7,9 @@ import (
 )
 
 func draw(g *Game) {
-	rl.BeginDrawing()
+	rl.BeginTextureMode(g.target)
 	rl.ClearBackground(rl.DarkGray)
-	rl.DrawTextureEx(g.menuScreen, rl.Vector2{float32(rl.GetScreenWidth() / 14), 0}, 0, 0.7, rl.White)
+	rl.DrawTextureEx(g.menuScreen, rl.Vector2{X: float32(screenWidth / 14), Y: 0}, 0, 0.7, rl.White)
 	if !displayLeaderboards {
 		if !inShop {
 			rl.DrawTexture(g.bg, 0, 0, rl.White) // Draw background
@@ -21,9 +21,11 @@ func draw(g *Game) {
 			}
 			// Draw enemies
 			for i := 0; i < MaxEnemies; i++ {
-				if g.enemy[i].active {
+				switch g.enemy[i].state {
+				case EnemyAlive:
 					rl.DrawTextureRec(g.enemyTexture, g.enemyRec, g.enemy[i].position, rl.White)
-				} else {
+				case EnemyDying:
+					g.splatterRec.X = float32(g.enemy[i].deathFrame * g.splatter.Width / 4)
 					rl.DrawTextureRec(g.splatter, g.splatterRec, g.enemy[i].position, rl.White)
 				}
 			}
@@ -57,7 +59,7 @@ func draw(g *Game) {
 			}
 
 			// Draw hearts
-			for i := 0; i <= g.player.lives; i++ {
+			for i := 1; i <= g.player.lives; i++ {
 				rl.DrawTexture(g.heart, int32(int(screenWidth)-50*i), 0, rl.RayWhite)
 			}
 
@@ -74,7 +76,7 @@ func draw(g *Game) {
 		} else { // Draw shop screen
 			rl.DrawTexture(g.shopScreen, 0, 0, rl.White)
 
-			for i := 0; i < Guns; i++ {
+			for i := 0; i < ShopItems; i++ {
 				if !g.gun[i+1].inInventory {
 					rl.DrawRectangle(int32(int(screenWidth)/4*i+40), screenHeight/3*2, int32(g.button[i].size.X), int32(g.button[i].size.Y+15), rl.DarkGray)
 					rl.DrawTexture(*g.button[i].icon, int32(int(screenWidth)/4*i+45), screenHeight/3*2, rl.Black)
@@ -85,9 +87,8 @@ func draw(g *Game) {
 		}
 		rl.DrawText(strconv.Itoa(money)+"$", 20, screenHeight-60, 40, rl.Green)
 	} else {
-		leaderboards := ReadHiScores()
-
-		for i := 0; i < len(leaderboards); i++ {
+		// Show the top 10
+		for i := 0; i < len(leaderboards) && i < 10; i++ {
 			if leaderboards[i].Name != username {
 				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.White)
 				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.White)
@@ -95,11 +96,30 @@ func draw(g *Game) {
 				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.Magenta)
 				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.Magenta)
 			}
-			if i > 9 {
-				break
-			}
 		}
 	}
 	rl.DrawFPS(5, 0)
+	rl.EndTextureMode()
+	presentFrame(g)
+}
+
+// presentFrame scales the virtual-resolution frame to fit the window, keeping
+// the aspect ratio with black bars, and maps the mouse back to game coordinates.
+func presentFrame(g *Game) {
+	windowW := float32(rl.GetScreenWidth())
+	windowH := float32(rl.GetScreenHeight())
+	scale := min(windowW/float32(screenWidth), windowH/float32(screenHeight))
+	dest := rl.Rectangle{Width: float32(screenWidth) * scale, Height: float32(screenHeight) * scale}
+	dest.X = (windowW - dest.Width) / 2
+	dest.Y = (windowH - dest.Height) / 2
+	// Render textures are stored upside down, hence the negative height
+	source := rl.Rectangle{Width: float32(g.target.Texture.Width), Height: -float32(g.target.Texture.Height)}
+
+	rl.BeginDrawing()
+	rl.ClearBackground(rl.Black)
+	rl.DrawTexturePro(g.target.Texture, source, dest, rl.Vector2{}, 0, rl.White)
 	rl.EndDrawing()
+
+	rl.SetMouseOffset(-int(dest.X), -int(dest.Y))
+	rl.SetMouseScale(1/scale, 1/scale)
 }

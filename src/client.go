@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"sort"
 )
@@ -20,8 +20,9 @@ func ReadHiScores() []HiScore {
 		fmt.Println(err.Error())
 		return nil
 	}
+	defer response.Body.Close()
 
-	responseData, err := ioutil.ReadAll(response.Body)
+	responseData, err := io.ReadAll(response.Body)
 	if err != nil {
 		fmt.Println(err)
 		return nil
@@ -45,11 +46,10 @@ func SubmitNewHiScore(name string, score int) {
 		}
 	}
 	data, _ := json.Marshal(hs)
-	request, err := http.Post("http://localhost:8080", "application/json", bytes.NewBuffer(data))
+	response, err := http.Post("http://localhost:8080", "application/json; charset=UTF-8", bytes.NewBuffer(data))
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-
-	request.Header.Set("Content-Type", "application/json; charset=UTF-8")
+	response.Body.Close()
 }

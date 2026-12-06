@@ -33,7 +33,13 @@
 
             # Audio
             alsa-lib
+            libpulseaudio
           ];
+
+          # miniaudio (raylib's audio backend) dlopen()s its backends at runtime,
+          # so they must be on the library path. With libpulse available it uses
+          # PulseAudio, which also covers PipeWire via pipewire-pulse.
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [ libpulseaudio alsa-lib ]);
         };
       });
     };

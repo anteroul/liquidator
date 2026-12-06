@@ -4,17 +4,21 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+// Virtual resolution the game is drawn at; the frame is scaled to fit the window
 var screenWidth int32 = 1280
 var screenHeight int32 = 720
 
 const PlayerMaxLife = 5
 const MaxBullets = 30
 const MaxEnemies = 8
-const Guns = 4
+const Guns = 5
+const ShopItems = Guns - 1 // Every gun except the starting AR-15 is sold in the shop
 
 var cWeapon = 0 // 0 = AR-15, 1 = Galil, 2 = Barrett, 3 = Groza, 4 = M60
 var currentFrame int32 = 0
+var playerFramesCounter = 0
 var enemyFrame int32 = 0
+var animTick = false // True on frames where sprite animations advance
 var kills = 0
 var killsRequired int
 var wave = 1
@@ -33,6 +37,7 @@ var sfxRifle rl.Sound
 var sfxSniper rl.Sound
 var sfxReload rl.Sound
 var username string
+var leaderboards []HiScore
 var enableSuicide bool
 
 const soundPoolSize = 8
@@ -88,10 +93,19 @@ type Player struct {
 	reloading bool
 }
 
+type EnemyState byte
+
+const (
+	EnemyAlive EnemyState = iota
+	EnemyDying            // Playing the splatter animation
+	EnemyDead             // Not needed for the rest of the wave
+)
+
 type Enemy struct {
-	position rl.Vector2
-	active   bool
-	speed    float32
+	position   rl.Vector2
+	state      EnemyState
+	speed      float32
+	deathFrame int32
 }
 
 type Bullet struct {
@@ -99,6 +113,8 @@ type Bullet struct {
 	speed  rl.Vector2
 	active bool
 	Color  rl.Color
+	// Taken from the gun that fired the bullet, so switching weapons mid-flight doesn't change it
+	armourPiercing bool
 }
 
 type Gun struct {
@@ -115,13 +131,14 @@ type Gun struct {
 
 type Game struct {
 	difficulty   GameDifficulty
+	target       rl.RenderTexture2D
 	gameOver     bool
 	pause        bool
 	player       Player
 	enemy        [MaxEnemies]Enemy
 	bullet       [MaxBullets]Bullet
-	gun          [5]Gun
-	button       [4]Button
+	gun          [Guns]Gun
+	button       [ShopItems]Button
 	char         rl.Texture2D
 	dead         rl.Texture2D
 	heart        rl.Texture2D
@@ -130,7 +147,6 @@ type Game struct {
 	shopScreen   rl.Texture2D
 	enemyTexture rl.Texture2D
 	splatter     rl.Texture2D
-	blood        rl.Texture2D
 	explosion    rl.Texture2D
 	bulletTex    rl.Texture2D
 	armalite     rl.Texture2D

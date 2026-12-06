@@ -11,12 +11,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nix flake (`flake.nix`) providing a development shell via `nix develop`.
 
 ### Changed
+- The game is drawn at 1280×720 and scaled to fit the window or screen,
+  with black bars when the aspect ratio differs. The window is resizable.
+- Fullscreen now uses a borderless window at the monitor's native resolution.
+- Each enemy plays its own death animation; killing one no longer restarts
+  the animation of the others.
 - Moved the game client's Go source files into `src/`. Build with
   `go build -o liquidator ./src` from the repository root.
 - Moved release notes from `README.md` into this changelog.
 
 ### Removed
 - `shell.nix`, superseded by the flake.
+
+### Fixed
+- The M60 is now removed on game reset and refilled between waves.
+- Crash at startup when the current OS user can't be looked up.
+- The leaderboard is fetched once instead of every frame, and HTTP
+  responses are closed, so connections no longer pile up.
+- The blood texture is no longer unloaded twice on exit.
+- Reloading and enemy animation no longer slow down while the player walks.
+- Player and enemy sprite animations no longer step past the last frame.
+- Armour piercing is decided by the gun that fired the bullet, not the gun
+  held when it hits.
+- The leaderboard shows 10 entries instead of 11.
+- No sound on NixOS with PipeWire/PulseAudio: the dev shell now provides
+  `libpulseaudio` on the library path so the PulseAudio backend is used.
+- An extra heart was drawn just off the right edge of the screen.
+- Leftover splatters of enemies no longer needed in a wave were drawn at the
+  bottom of the screen.
 
 ## [1.0.4-beta] - 2026-06-26
 

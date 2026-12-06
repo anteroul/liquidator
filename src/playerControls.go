@@ -146,10 +146,12 @@ func specialKeyCallback(g *Game) {
 
 func updateCharRec(g *Game) {
 	// Update character sprites
-	if framesCounter >= 5 {
+	// Uses its own counter so it doesn't disturb the shared framesCounter
+	playerFramesCounter++
+	if playerFramesCounter >= 5 {
 		currentFrame++
-		framesCounter = 0
-		if currentFrame > 4 {
+		playerFramesCounter = 0
+		if currentFrame > 3 {
 			currentFrame = 0
 		}
 		g.playerRec.X = float32(currentFrame * g.char.Width / 4)
