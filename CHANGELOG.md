@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Nix flake (`flake.nix`) providing a development shell via `nix develop`.
+
 ### Changed
 - Moved the game client's Go source files into `src/`. Build with
   `go build -o liquidator ./src` from the repository root.
 - Moved release notes from `README.md` into this changelog.
+
+### Removed
+- `shell.nix`, superseded by the flake.
 
 ## [1.0.4-beta] - 2026-06-26
 

@@ -6,6 +6,8 @@ IMPORTANT! Leaderboards are currently running only on local host.
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 # Running
+On Nix, enter the development shell first with `nix develop`.
+
 Client (run from the repository root so the game can find `res/`):
 ```
 go build -o liquidator ./src
