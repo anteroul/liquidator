@@ -4,13 +4,14 @@ import (
 	"math/rand"
 	"os"
 	"os/user"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-func GetEnemies(difficulty GameDifficulty) int {
-	return int(difficulty) + wave*20
+func GetEnemies() int {
+	return wave * 20
 }
 
 func RandBool() bool {
@@ -92,24 +93,22 @@ func LaunchGame() {
 	poolGroza = newSoundPool(sfxGroza, 0.5)
 	poolDeath = newSoundPool(sfxDeath, 1.0)
 
-	killsRequired = GetEnemies(game.difficulty)
-	username = currentUsername()
+	killsRequired = GetEnemies()
+	playerName = currentUsername()
+	if len(playerName) > maxNameLength {
+		playerName = playerName[:maxNameLength]
+	}
+	loadLocalHiScores()
+	fetchRemoteHiScores()
 
 	for !rl.WindowShouldClose() { // Game loop
-		// Reset game when the game is over
 		if game.gameOver {
-			if rl.IsKeyPressed(rl.KeyEnter) {
-				if !displayLeaderboards {
-					SubmitNewHiScore(username, score)
-					leaderboards = ReadHiScores() // Fetch once instead of every frame
-					displayLeaderboards = true
-				} else {
-					Reset(&game)
-					displayLeaderboards = false
-				}
-			}
+			updateGameOver(&game)
 		}
-		specialKeyCallback(&game)
+		// Hotkeys would fire while typing a name
+		if gameOverPhase != GameOverEnterName {
+			specialKeyCallback(&game)
+		}
 		game.update() // Keep the game running
 	}
 	game.deInit() // De-initialize everything and close window
@@ -127,6 +126,43 @@ func currentUsername() string {
 	return "player"
 }
 
+// updateGameOver moves from "Mission Failed!" to the name prompt (for a new
+// hiscore) and the leaderboard, and resets the game after that.
+func updateGameOver(game *Game) {
+	switch gameOverPhase {
+	case GameOverNone:
+		if rl.IsKeyPressed(rl.KeyEnter) {
+			if qualifiesForHiScores(score) {
+				gameOverPhase = GameOverEnterName
+			} else {
+				gameOverPhase = GameOverLeaderboard
+			}
+		}
+	case GameOverEnterName:
+		for c := rl.GetCharPressed(); c > 0; c = rl.GetCharPressed() {
+			// The default font only has printable ASCII
+			if c >= 32 && c <= 126 && len(playerName) < maxNameLength {
+				playerName += string(rune(c))
+			}
+		}
+		if (rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace)) && len(playerName) > 0 {
+			playerName = playerName[:len(playerName)-1]
+		}
+		name := strings.TrimSpace(playerName)
+		if rl.IsKeyPressed(rl.KeyEnter) && name != "" {
+			submitHiScore(HiScore{Name: name, Score: score})
+			gameOverPhase = GameOverLeaderboard
+		}
+	case GameOverLeaderboard:
+		if rl.IsKeyPressed(rl.KeyEnter) {
+			Reset(game)
+			gameOverPhase = GameOverNone
+			lastSubmitted = nil
+			fetchRemoteHiScores()
+		}
+	}
+}
+
 func NewGame() (g Game) {
 	money = 1000
 	score = 0
@@ -140,7 +176,7 @@ func Reset(game *Game) {
 	score = 0
 	money = 1000
 	wave = 1
-	killsRequired = GetEnemies(game.difficulty)
+	killsRequired = GetEnemies()
 	game.gameOver = false
 	// Initialize player
 	game.player.position = rl.NewVector2(float32(screenWidth)/2, 40)

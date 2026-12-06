@@ -1,7 +1,7 @@
 # Liquidator-Game
 First fully functional version of my Arcade Shooter Game. You are a mercenary soldier guarding the border of a quarantined area. Do not let anyone through!
 
-IMPORTANT! Leaderboards are currently running only on local host.
+Hiscores are saved locally (`~/.config/liquidator/hiscores.json` on Linux) and work without the server. When the hiscore server is reachable, its online leaderboard is shown and new scores are submitted to it as well. The game uses `http://localhost:8080` by default; set `LIQUIDATOR_HISCORE_URL` to use another server.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
@@ -13,7 +13,7 @@ Client (run from the repository root so the game can find `res/`):
 go build -o liquidator ./src
 ./liquidator
 ```
-Server:
+Hiscore server (optional):
 ```
 cd backend
 go build

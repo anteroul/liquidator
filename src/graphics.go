@@ -10,7 +10,8 @@ func draw(g *Game) {
 	rl.BeginTextureMode(g.target)
 	rl.ClearBackground(rl.DarkGray)
 	rl.DrawTextureEx(g.menuScreen, rl.Vector2{X: float32(screenWidth / 14), Y: 0}, 0, 0.7, rl.White)
-	if !displayLeaderboards {
+	switch gameOverPhase {
+	case GameOverNone:
 		if !inShop {
 			rl.DrawTexture(g.bg, 0, 0, rl.White) // Draw background
 			// Draw player character
@@ -55,7 +56,7 @@ func draw(g *Game) {
 			// Game Over screen
 			if g.gameOver {
 				rl.DrawText("Mission Failed!", screenWidth/2-280, screenHeight/2, 80, rl.Black)
-				rl.DrawText("Press Enter to retry", screenWidth/2-220, screenHeight/2+100, 40, rl.Violet)
+				rl.DrawText("Press Enter to continue", screenWidth/2-220, screenHeight/2+100, 40, rl.Violet)
 			}
 
 			// Draw hearts
@@ -86,21 +87,53 @@ func draw(g *Game) {
 			rl.DrawText("Press enter to exit shop", screenWidth/3, int32(float32(screenHeight)*0.9), 40, rl.SkyBlue)
 		}
 		rl.DrawText(strconv.Itoa(money)+"$", 20, screenHeight-60, 40, rl.Green)
-	} else {
-		// Show the top 10
-		for i := 0; i < len(leaderboards) && i < 10; i++ {
-			if leaderboards[i].Name != username {
-				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.White)
-				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.White)
-			} else {
-				rl.DrawText(strconv.Itoa(i+1)+": "+leaderboards[i].Name, screenWidth/3, int32(int(screenHeight)/10*i), 30, rl.Magenta)
-				rl.DrawText(strconv.Itoa(leaderboards[i].Score), screenWidth/3*2, int32(int(screenHeight)/10*i), 30, rl.Magenta)
-			}
-		}
+	case GameOverEnterName:
+		drawNameEntry()
+	case GameOverLeaderboard:
+		drawLeaderboard()
 	}
 	rl.DrawFPS(5, 0)
 	rl.EndTextureMode()
 	presentFrame(g)
+}
+
+func drawCentered(text string, y, fontSize int32, color rl.Color) {
+	rl.DrawText(text, (screenWidth-rl.MeasureText(text, fontSize))/2, y, fontSize, color)
+}
+
+func drawNameEntry() {
+	drawCentered("New hiscore: "+strconv.Itoa(score), screenHeight/3, 60, rl.Gold)
+	drawCentered("Enter your name:", screenHeight/2, 30, rl.White)
+	name := playerName
+	if int(rl.GetTime()*2)%2 == 0 { // Blinking cursor
+		name += "_"
+	}
+	box := rl.Rectangle{X: float32(screenWidth)/2 - 250, Y: float32(screenHeight)/2 + 45, Width: 500, Height: 60}
+	rl.DrawRectangleRec(box, rl.Fade(rl.Black, 0.6))
+	rl.DrawText(name, int32(box.X)+15, int32(box.Y)+12, 40, rl.White)
+	drawCentered("Press Enter to submit", screenHeight/2+150, 30, rl.SkyBlue)
+}
+
+func drawLeaderboard() {
+	scores, online := displayedHiScores()
+	title := "Hiscores (local)"
+	if online {
+		title = "Hiscores (online)"
+	}
+	drawCentered(title, 30, 50, rl.Gold)
+	for i, entry := range scores {
+		color := rl.White
+		if lastSubmitted != nil && entry == *lastSubmitted {
+			color = rl.Magenta
+		}
+		y := int32(110 + i*50)
+		rl.DrawText(strconv.Itoa(i+1)+": "+entry.Name, screenWidth/3, y, 30, color)
+		rl.DrawText(strconv.Itoa(entry.Score), screenWidth/3*2, y, 30, color)
+	}
+	if len(scores) == 0 {
+		drawCentered("No hiscores yet", screenHeight/2, 30, rl.White)
+	}
+	drawCentered("Press Enter to play again", screenHeight-70, 30, rl.SkyBlue)
 }
 
 // presentFrame scales the virtual-resolution frame to fit the window, keeping

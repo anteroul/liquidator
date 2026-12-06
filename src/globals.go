@@ -25,7 +25,6 @@ var wave = 1
 var enableFullScreen bool
 var inShop = false
 var gamerMode = false
-var displayLeaderboards = false
 var firingRateCounter = 0
 var framesCounter = 0
 var reloadCounter = 0
@@ -36,14 +35,27 @@ var sfxGroza rl.Sound
 var sfxRifle rl.Sound
 var sfxSniper rl.Sound
 var sfxReload rl.Sound
-var username string
-var leaderboards []HiScore
+var playerName string // Pre-filled in the hiscore name prompt
+
+type GameOverPhase byte
+
+const (
+	GameOverNone        GameOverPhase = iota // Playing, or showing "Mission Failed!"
+	GameOverEnterName                        // Typing a name for a new hiscore
+	GameOverLeaderboard                      // Showing the hiscores
+)
+
+var gameOverPhase = GameOverNone
 var enableSuicide bool
 
-const soundPoolSize = 8
+// The gunshot sounds are 3-4 seconds long and the Groza fires 15 shots per
+// second, so up to ~50 shots overlap. Aliases share the sample data, so a large
+// pool is cheap.
+const soundPoolSize = 64
 
 type soundPool struct {
 	aliases [soundPoolSize]rl.Sound
+	next    int // Next alias to use; cycling through them reuses the oldest one
 }
 
 func newSoundPool(source rl.Sound, volume float32) soundPool {
@@ -56,13 +68,8 @@ func newSoundPool(source rl.Sound, volume float32) soundPool {
 }
 
 func (p *soundPool) play() {
-	for i := range p.aliases {
-		if !rl.IsSoundPlaying(p.aliases[i]) {
-			rl.PlaySound(p.aliases[i])
-			return
-		}
-	}
-	rl.PlaySound(p.aliases[0])
+	rl.PlaySound(p.aliases[p.next])
+	p.next = (p.next + 1) % soundPoolSize
 }
 
 func (p *soundPool) unload() {

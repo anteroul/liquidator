@@ -8,11 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Typing your name for a new hiscore after the game ends.
+- Hiscores are saved locally and work without the server. The online
+  leaderboard is shown when the server is reachable, and its address can be
+  set with `LIQUIDATOR_HISCORE_URL`.
 - Nix flake (`flake.nix`) providing a development shell via `nix develop`.
 
 ### Changed
 - The game is drawn at 1280×720 and scaled to fit the window or screen,
   with black bars when the aspect ratio differs. The window is resizable.
+- Each wave needs a round number of kills (20, 40, ...) instead of one extra.
 - Fullscreen now uses a borderless window at the monitor's native resolution.
 - Each enemy plays its own death animation; killing one no longer restarts
   the animation of the others.
@@ -36,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The leaderboard shows 10 entries instead of 11.
 - No sound on NixOS with PipeWire/PulseAudio: the dev shell now provides
   `libpulseaudio` on the library path so the PulseAudio backend is used.
+- Rapid fire no longer cuts off gunshot sounds: the sound pool is larger and
+  reuses the oldest sound instead of always restarting the first one.
+- Hiscores no longer use the OS user name, and server requests no longer
+  block the game.
 - An extra heart was drawn just off the right edge of the screen.
 - Leftover splatters of enemies no longer needed in a wave were drawn at the
   bottom of the screen.
