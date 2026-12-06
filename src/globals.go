@@ -22,7 +22,6 @@ var animTick = false // True on frames where sprite animations advance
 var kills = 0
 var killsRequired int
 var wave = 1
-var enableFullScreen bool
 var inShop = false
 var gamerMode = false
 var firingRateCounter = 0
@@ -154,6 +153,7 @@ type Game struct {
 	shopScreen   rl.Texture2D
 	enemyTexture rl.Texture2D
 	splatter     rl.Texture2D
+	blood        rl.Texture2D
 	explosion    rl.Texture2D
 	bulletTex    rl.Texture2D
 	armalite     rl.Texture2D

@@ -27,7 +27,7 @@ go build
 - P = pause game
 - F1 = toggle frame limiter on/off
 - End = commit suicide
-- Esc = Exit game
+- Esc = main menu (resume, new game, hiscores, options, quit)
 
 ### Credits:
 - Valiant (Programming, Art & Game Design)

@@ -34,4 +34,5 @@ func exitShopScreen(g *Game) {
 	}
 	g.player.reloading = false
 	g.pause = false
+	cancelMelee()
 }

@@ -10,13 +10,20 @@ func draw(g *Game) {
 	rl.BeginTextureMode(g.target)
 	rl.ClearBackground(rl.DarkGray)
 	rl.DrawTextureEx(g.menuScreen, rl.Vector2{X: float32(screenWidth / 14), Y: 0}, 0, 0.7, rl.White)
+	if screen != ScreenPlaying {
+		drawMenu()
+		rl.DrawFPS(5, 0)
+		rl.EndTextureMode()
+		presentFrame(g)
+		return
+	}
 	switch gameOverPhase {
 	case GameOverNone:
 		if !inShop {
 			rl.DrawTexture(g.bg, 0, 0, rl.White) // Draw background
 			// Draw player character
 			if !g.gameOver {
-				rl.DrawTextureRec(g.char, g.playerRec, g.player.position, rl.White)
+				rl.DrawTextureRec(g.char, playerSourceRec(g), g.player.position, rl.White)
 			} else {
 				rl.DrawTexture(g.dead, int32(g.player.position.X-50), int32(g.player.position.Y-60), rl.White)
 			}
@@ -26,8 +33,9 @@ func draw(g *Game) {
 				case EnemyAlive:
 					rl.DrawTextureRec(g.enemyTexture, g.enemyRec, g.enemy[i].position, rl.White)
 				case EnemyDying:
-					g.splatterRec.X = float32(g.enemy[i].deathFrame * g.splatter.Width / 4)
-					rl.DrawTextureRec(g.splatter, g.splatterRec, g.enemy[i].position, rl.White)
+					death := g.deathTexture()
+					g.splatterRec.X = float32(g.enemy[i].deathFrame * death.Width / 4)
+					rl.DrawTextureRec(death, g.splatterRec, g.enemy[i].position, rl.White)
 				}
 			}
 			// Draw bullets
@@ -90,7 +98,7 @@ func draw(g *Game) {
 	case GameOverEnterName:
 		drawNameEntry()
 	case GameOverLeaderboard:
-		drawLeaderboard()
+		drawLeaderboard("Press Enter to play again")
 	}
 	rl.DrawFPS(5, 0)
 	rl.EndTextureMode()
@@ -114,7 +122,7 @@ func drawNameEntry() {
 	drawCentered("Press Enter to submit", screenHeight/2+150, 30, rl.SkyBlue)
 }
 
-func drawLeaderboard() {
+func drawLeaderboard(footer string) {
 	scores, online := displayedHiScores()
 	title := "Hiscores (local)"
 	if online {
@@ -133,7 +141,7 @@ func drawLeaderboard() {
 	if len(scores) == 0 {
 		drawCentered("No hiscores yet", screenHeight/2, 30, rl.White)
 	}
-	drawCentered("Press Enter to play again", screenHeight-70, 30, rl.SkyBlue)
+	drawCentered(footer, screenHeight-70, 30, rl.SkyBlue)
 }
 
 // presentFrame scales the virtual-resolution frame to fit the window, keeping

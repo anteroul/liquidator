@@ -21,17 +21,15 @@ func RandBool() bool {
 
 func LaunchGame() {
 	var cDifficulty = Normal
-	var enableGore = true
 	enableSuicide = false
 
 	// Create window and set target FPS
 	rl.SetConfigFlags(rl.FlagWindowResizable)
-	rl.InitWindow(screenWidth, screenHeight, "The Liquidator")
+	rl.InitWindow(int32(settings.Width), int32(settings.Height), "The Liquidator")
 	rl.SetTargetFPS(60)
-
-	// Borderless window at the monitor's native resolution; the game is scaled to fit
-	if enableFullScreen {
-		rl.ToggleBorderlessWindowed()
+	rl.SetExitKey(rl.KeyNull) // Esc opens the main menu instead of quitting
+	if settings.Fullscreen {
+		applyDisplaySettings()
 	}
 
 	// Init game
@@ -52,12 +50,8 @@ func LaunchGame() {
 	game.galil = rl.LoadTexture("res/galil.png")
 	game.groza = rl.LoadTexture("res/groza.png")
 	game.machineGun = rl.LoadTexture("res/m60.png")
-	// Only load the splatter texture that is actually used
-	if enableGore {
-		game.splatter = rl.LoadTexture("res/blood.png")
-	} else {
-		game.splatter = rl.LoadTexture("res/splatter.png")
-	}
+	game.blood = rl.LoadTexture("res/blood.png")
+	game.splatter = rl.LoadTexture("res/splatter.png")
 
 	game.playerRec = rl.Rectangle{Width: float32(game.char.Width / 4), Height: float32(game.char.Height / 2)}
 	game.enemyRec = rl.Rectangle{Width: float32(game.enemyTexture.Width / 4), Height: float32(game.enemyTexture.Height)}
@@ -101,7 +95,17 @@ func LaunchGame() {
 	loadLocalHiScores()
 	fetchRemoteHiScores()
 
-	for !rl.WindowShouldClose() { // Game loop
+	for !rl.WindowShouldClose() && !quitRequested { // Game loop
+		if screen != ScreenPlaying {
+			updateMenu(&game)
+			draw(&game)
+			continue
+		}
+		if rl.IsKeyPressed(rl.KeyEscape) {
+			openScreen(ScreenMainMenu)
+			draw(&game) // Drawing also polls input, so Esc isn't seen again by the menu
+			continue
+		}
 		if game.gameOver {
 			updateGameOver(&game)
 		}
@@ -163,6 +167,14 @@ func updateGameOver(game *Game) {
 	}
 }
 
+// deathTexture is the sprite sheet for the enemy death animation.
+func (g *Game) deathTexture() rl.Texture2D {
+	if settings.Gore {
+		return g.blood
+	}
+	return g.splatter
+}
+
 func NewGame() (g Game) {
 	money = 1000
 	score = 0
@@ -196,6 +208,9 @@ func Reset(game *Game) {
 	}
 	game.gun[0].inInventory = true
 	cWeapon = 0
+	inShop = false
+	game.pause = false
+	cancelMelee()
 }
 
 func (g *Game) Init() {
@@ -223,6 +238,7 @@ func (g *Game) deInit() {
 	rl.UnloadTexture(g.dead)
 	rl.UnloadTexture(g.enemyTexture)
 	rl.UnloadTexture(g.splatter)
+	rl.UnloadTexture(g.blood)
 	rl.UnloadTexture(g.explosion)
 	rl.UnloadTexture(g.bulletTex)
 	rl.UnloadTexture(g.armalite)

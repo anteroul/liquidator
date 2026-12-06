@@ -45,8 +45,14 @@ func keyCallback(g *Game) {
 		updateCharRec(g)
 	}
 
-	// Semi-auto:
-	if kills < killsRequired {
+	// Knife attack:
+	if meleeEnabled && (rl.IsKeyPressed(rl.KeyV) || gamerMode && rl.IsMouseButtonPressed(rl.MouseButtonRight)) {
+		startMelee()
+	}
+	updateMelee(g)
+
+	// Semi-auto (no shooting while using the knife):
+	if kills < killsRequired && !meleeActive() {
 
 		if rl.IsKeyPressed(rl.KeySpace) || gamerMode && rl.IsMouseButtonPressed(0) {
 			if g.gun[cWeapon].ammo > 0 && !g.player.reloading && !g.gun[cWeapon].automatic {
@@ -131,7 +137,7 @@ func specialKeyCallback(g *Game) {
 		if rl.GetFPS() > 60 {
 			rl.SetTargetFPS(60)
 		} else {
-			rl.SetTargetFPS(int32(rl.GetMonitorRefreshRate(rl.GetCurrentMonitor())))
+			rl.SetTargetFPS(int32(rl.GetMonitorRefreshRate(targetMonitor())))
 		}
 	}
 	// Change the controller layout to WASD and mouse.

@@ -43,11 +43,7 @@ func envOr(key, fallback string) string {
 }
 
 func hiscoreFilePath() string {
-	dir, err := os.UserConfigDir()
-	if err != nil {
-		dir = "."
-	}
-	return filepath.Join(dir, "liquidator", "hiscores.json")
+	return configFilePath("hiscores.json")
 }
 
 func loadLocalHiScores() {
