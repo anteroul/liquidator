@@ -3,39 +3,13 @@ First fully functional version of my Arcade Shooter Game. You are a mercenary so
 
 IMPORTANT! Leaderboards are currently running only on local host.
 
-#
-### Version Notes:
-##### v1.04 beta
-- Better shop screen visuals
-- Edit .gitignore
-- Changes to sound pool handling
-##### v1.03 beta
-- Better shop screen visuals.
-- Edit .gitignore
-##### v1.02 beta
-- Added shell.nix file
-- Updated dependencies.
-- Replaced deprecated functions.
-##### v1.01 beta
-- Minor tweaks.
-- WASD and Mouse controls enabled by pressing F2.
-##### v1.0 beta
-- First beta version
-##### v0.9 alpha
-- Implemented hiscore leaderboards
-- Removed unused assets and bits of code
-##### v0.8 alpha
-- Made closing the program more convenient while in Setup launcher window
-- Set target FPS back to 60
-- Fixed a game breaking bug
-#
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 # Running
-Client:
+Client (run from the repository root so the game can find `res/`):
 ```
-go get Liquidator
-go build
-./Liquidator
+go build -o liquidator ./src
+./liquidator
 ```
 Server:
 ```
