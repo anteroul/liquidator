@@ -24,8 +24,10 @@ const maxNameLength = 16
 
 // Hiscores are always kept in a local file. The server is optional: when it's
 // reachable its leaderboard is shown and new scores are also submitted to it.
-// Set LIQUIDATOR_HISCORE_URL to point the game at a deployed server.
-var hiscoreServerURL = envOr("LIQUIDATOR_HISCORE_URL", "http://localhost:8080")
+// Defaults to the Cloudflare Worker in backend/cloudflare; set
+// LIQUIDATOR_HISCORE_URL to use another server, e.g. http://localhost:8080 for
+// the Go backend.
+var hiscoreServerURL = envOr("LIQUIDATOR_HISCORE_URL", "https://liquidator-hiscores.antero-lindell.workers.dev")
 var httpClient = &http.Client{Timeout: 3 * time.Second}
 
 var localHiScores []HiScore

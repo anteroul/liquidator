@@ -10,8 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Typing your name for a new hiscore after the game ends.
 - Hiscores are saved locally and work without the server. The online
-  leaderboard is shown when the server is reachable, and its address can be
-  set with `LIQUIDATOR_HISCORE_URL`.
+  leaderboard is shown when the server is reachable.
+- Online hiscores hosted on Cloudflare, used by default. Set
+  `LIQUIDATOR_HISCORE_URL` to use another server, such as the local Go backend.
+- Cloudflare Worker with a D1 database in `backend/cloudflare/`, serving the
+  same hiscore API as the Go backend.
+- MIT License for the source code.
 - Nix flake (`flake.nix`) providing a development shell via `nix develop`.
 
 ### Changed

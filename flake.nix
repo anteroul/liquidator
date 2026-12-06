@@ -13,6 +13,7 @@
         default = pkgs.mkShell {
           buildInputs = with pkgs; [
             go
+            nodejs # wrangler, for the Cloudflare hiscore Worker
 
             # Wayland
             wayland

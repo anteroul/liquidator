@@ -1,0 +1,17 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "liquidator-hiscores",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "liquidator-hiscores",
+			"database_id": "cad44a5c-35fc-4c71-b293-dc8ccf7120aa",
+			"migrations_dir": "migrations"
+		}
+	]
+}
